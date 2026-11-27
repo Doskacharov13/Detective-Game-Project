@@ -8,6 +8,9 @@
 [ext_resource type="Texture2D" uid="uid://c1bpoy2brocg2" path="res://art/ui/blacklight_flashlight.svg" id="5_qrrfo"]
 [ext_resource type="Texture2D" uid="uid://dtpfycq4sash4" path="res://art/ui/evidence_board_button.svg" id="6_gc6g4"]
 [ext_resource type="Texture2D" uid="uid://cbiehdadgy5s3" path="res://art/items/shell_casing.svg" id="7_qrrfo"]
+[ext_resource type="Script" uid="uid://y4de54wh2r0a" path="res://Scripts/Scenes/npc_sprite.gd" id="8_1lhow"]
+[ext_resource type="Texture2D" uid="uid://p3kxfuvtlrd5" path="res://art/characters/calloway_closed.png" id="9_8ve1f"]
+[ext_resource type="Texture2D" uid="uid://cqf7xl04vq4fl" path="res://art/characters/calloway_open.png" id="10_g1q01"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xrivr"]
 size = Vector2(270, 130)
@@ -19,7 +22,7 @@ size = Vector2(250, 110)
 size = Vector2(150, 120)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tt0lc"]
-size = Vector2(180, 300)
+size = Vector2(130, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gc6g4"]
 size = Vector2(110, 80)
@@ -108,13 +111,20 @@ message = "The precinct phone. Nobody is calling at this hour."
 shape = SubResource("RectangleShape2D_nhpjs")
 
 [node name="Calloway" type="Area2D" parent="Hotspots" unique_id=125766701]
-position = Vector2(514, 560)
+position = Vector2(430, 650)
 script = ExtResource("4_mkdwt")
 hotspot_name = "Captain Calloway"
 character_id = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/Calloway" unique_id=127069880]
 shape = SubResource("RectangleShape2D_tt0lc")
+
+[node name="Picture" type="Sprite2D" parent="Hotspots/Calloway" unique_id=2122589638]
+scale = Vector2(0.22, 0.22)
+script = ExtResource("8_1lhow")
+character_id = 2
+closed_texture = ExtResource("9_8ve1f")
+open_texture = ExtResource("10_g1q01")
 
 [node name="ShellCasing" type="Area2D" parent="Hotspots" unique_id=606281591]
 position = Vector2(1010, 880)

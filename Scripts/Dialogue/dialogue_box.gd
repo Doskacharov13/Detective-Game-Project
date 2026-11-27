@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal item_given(item_id)   # a line of the conversation gave the player an item
 signal finished              # the conversation is over
+signal speaking_changed(character_id, speaking)   # a character starts or stops talking
 
 var root: Control
 var name_label: Label
@@ -14,6 +15,7 @@ var lines = []          # the lines of the current conversation
 var index = 0
 var typing = false
 var active = false
+var current_character_id = 0
 var tween: Tween
 
 func _ready():
@@ -81,6 +83,7 @@ func start(character_id: int, scene_id: int):
 		lines = [{"text": "...", "gives_clue_id": null, "gives_item_id": null}]
 
 	name_label.text = character.get("name", "???")
+	current_character_id = character_id
 	index = 0
 	active = true
 	visible = true
@@ -96,6 +99,7 @@ func _show_line():
 	text_label.text = line["text"]
 	text_label.visible_ratio = 0.0
 	typing = true
+	speaking_changed.emit(current_character_id, true)
 	if tween:
 		tween.kill()
 	tween = create_tween()
@@ -110,6 +114,7 @@ func _show_line():
 
 func _typing_done():
 	typing = false
+	speaking_changed.emit(current_character_id, false)
 
 # A line can give a clue or an item
 func _apply_rewards(line):
@@ -129,6 +134,7 @@ func _advance():
 			tween.kill()
 		text_label.visible_ratio = 1.0
 		typing = false
+		speaking_changed.emit(current_character_id, false)
 		return
 
 	index += 1
@@ -140,6 +146,7 @@ func _advance():
 func _close():
 	active = false
 	visible = false
+	speaking_changed.emit(current_character_id, false)
 	finished.emit()
 
 func _on_gui_input(event):
