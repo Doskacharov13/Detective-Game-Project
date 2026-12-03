@@ -34,6 +34,15 @@ func add_item(item_id: int) -> bool:
 
 	return false
 
+# Removes an item from the inventory (for example after it was used up)
+func remove_item(item_id: int):
+	for slot in slots_box.get_children():
+		if not slot.is_empty() and slot.item_id == item_id:
+			slot.set_highlight(false)
+			slot.clear_item()
+			GameDB.selected_item_id = 0
+			return
+
 # Fills the slots with what the save contains (so the items stay when the scene changes)
 func _load_from_db():
 	loading = true

@@ -18,6 +18,7 @@ var blacklight_on = false
 
 func _ready():
 	_remove_collected_items()
+	_restore_use_states()
 	for hotspot in $Hotspots.get_children():
 		hotspot.clicked.connect(_on_hotspot_clicked)
 	blacklight_button.pressed.connect(_on_blacklight_pressed)
@@ -54,7 +55,10 @@ func _on_hotspot_clicked(hotspot):
 	if hotspot.pickup and hotspot.item_id > 0:
 		_pick_up(hotspot)
 		return
-
+	# A spot that needs an item (a lock, a drawer ...)
+	if hotspot.required_item_id > 0:
+		_use_item_on(hotspot)
+		return
 	message_label.text = hotspot.message
 
 func _pick_up(hotspot):
@@ -84,3 +88,54 @@ func _on_item_given(item_id):
 		message_label.text = "You received: " + item["name"] + ". A new card is on the evidence board."
 	else:
 		message_label.text = "Your inventory is full."
+# ---------- Using an item on a spot ----------
+
+func _use_item_on(hotspot):
+	var save_id = GameDB.current_save_id
+
+	# Already opened before
+	if GameDB.has_flag(save_id, hotspot.flag):
+		message_label.text = hotspot.done_message
+		return
+
+	var selected = GameDB.selected_item_id
+	if selected == 0:
+		message_label.text = hotspot.message   # for example: "It is locked."
+		return
+
+	if selected != hotspot.required_item_id:
+		message_label.text = hotspot.wrong_item_message
+		return
+
+	# The right item!
+	GameDB.set_flag(save_id, hotspot.flag)
+	message_label.text = hotspot.success_message
+	if hotspot.consume_item:
+		inventory.remove_item(selected)
+	if hotspot.reward_item_id > 0:
+		_give_item(hotspot.reward_item_id)
+	_apply_open_state(hotspot)
+
+# Shows or hides the pictures of an opened spot (for example an open drawer)
+func _apply_open_state(hotspot):
+	if not hotspot.reveal_node.is_empty():
+		var shown = hotspot.get_node_or_null(hotspot.reveal_node)
+		if shown:
+			shown.visible = true
+	if not hotspot.hide_node.is_empty():
+		var hidden = hotspot.get_node_or_null(hotspot.hide_node)
+		if hidden:
+			hidden.visible = false
+
+# When the scene is loaded again, spots that were opened before look opened
+func _restore_use_states():
+	for hotspot in $Hotspots.get_children():
+		if hotspot.required_item_id > 0 and GameDB.has_flag(GameDB.current_save_id, hotspot.flag):
+			_apply_open_state(hotspot)
+
+func _give_item(item_id):
+	if inventory.add_item(item_id):
+		GameDB.add_clue_for_item(GameDB.current_save_id, item_id)
+		message_label.text += " You received: " + GameDB.get_item(item_id)["name"] + "."
+	else:
+		message_label.text += " (Your inventory is full.)"

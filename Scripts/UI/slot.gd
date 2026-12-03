@@ -3,6 +3,7 @@ signal changed   # sent when the item in this slot changes
 @onready var item: TextureRect = $Item
 
 var item_id: int = 0   # the item's id in the database (0 = no id)
+var is_active = false  # true when this slot is the selected one
 
 var normal_style: StyleBox
 var active_style: StyleBoxTexture
@@ -27,26 +28,41 @@ func is_empty() -> bool:
 func put_item(new_id: int, new_texture: Texture2D):
 	item_id = new_id
 	item.texture = new_texture
+	if is_active:
+		GameDB.selected_item_id = item_id
 	changed.emit()
 
 func clear_item():
 	item_id = 0
 	item.texture = null
+	if is_active:
+		GameDB.selected_item_id = 0
 	changed.emit()
 
 # ---------- Active slot ----------
 
 # Click on a slot to make it the active one
+# Left click: select this slot. Right click: select nothing.
 func _gui_input(event):
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		set_active()
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			set_active()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			deselect()
 
-# This slot becomes active, all the others go back to normal
+# This slot becomes active, all the others go back to normal.
+# The item in it is now the "selected item" the player can use on things.
 func set_active():
 	for slot in get_tree().get_nodes_in_group("slots"):
 		slot.set_highlight(slot == self)
+	GameDB.selected_item_id = item_id if not is_empty() else 0
+
+func deselect():
+	set_highlight(false)
+	GameDB.selected_item_id = 0
 
 func set_highlight(on: bool):
+	is_active = on
 	if on:
 		add_theme_stylebox_override("panel", active_style)
 	else:

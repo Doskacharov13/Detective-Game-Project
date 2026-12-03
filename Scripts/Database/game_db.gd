@@ -11,6 +11,7 @@ const RESET_COPY_ON_START = true
 
 var db: SQLite
 var current_save_id: int = 1   # which save we are playing (1 = the test save)
+var selected_item_id: int = 0  # the item picked in the inventory (0 = none)
 
 func _ready():
 	# A finished game cannot write inside res://, so we work on a copy in user://
@@ -74,6 +75,8 @@ func start_new_game() -> void:
 	db.query_with_bindings("DELETE FROM save_clues WHERE save_id = ?;", [current_save_id])
 	db.query_with_bindings("DELETE FROM save_deductions WHERE save_id = ?;", [current_save_id])
 	db.query_with_bindings("UPDATE save_inventory SET item_id = NULL WHERE save_id = ?;", [current_save_id])
+	db.query_with_bindings("DELETE FROM save_flags WHERE save_id = ?;", [current_save_id])
+	selected_item_id = 0
 
 func get_inventory(save_id: int) -> Array:
 	db.query_with_bindings(
@@ -120,6 +123,15 @@ func get_found_clues(save_id: int) -> Array:
 	return db.query_result
 
 # --- deductions ---
+
+# --- flags: things the player has done (for example "drawer_open") ---
+
+func set_flag(save_id: int, flag: String) -> void:
+	db.query_with_bindings("INSERT OR IGNORE INTO save_flags (save_id, flag) VALUES (?, ?);", [save_id, flag])
+
+func has_flag(save_id: int, flag: String) -> bool:
+	db.query_with_bindings("SELECT 1 FROM save_flags WHERE save_id = ? AND flag = ?;", [save_id, flag])
+	return not db.query_result.is_empty()
 
 func mark_deduction_solved(save_id: int, deduction_id: int) -> void:
 	db.query_with_bindings(

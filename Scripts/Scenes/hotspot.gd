@@ -14,6 +14,16 @@ signal clicked(hotspot)
 @export var only_in_blacklight: bool = false # only exists while the blacklight is on
 @export var hide_in_blacklight: bool = false # only exists while the blacklight is off
 @export var show_outline: bool = false       # turn this ON if you want to see the yellow boxes
+@export_group("Use an item on this spot")
+@export var required_item_id: int = 0          # the item the player must use here (0 = none)
+@export var flag: String = ""                  # a name saved when it is opened, for example "drawer_open"
+@export var wrong_item_message: String = "That doesn't work here."
+@export_multiline var success_message: String = ""
+@export var done_message: String = "It is already open."
+@export var consume_item: bool = false        # true = the item disappears from the inventory
+@export var reward_item_id: int = 0            # an item the player receives (0 = none)
+@export var reveal_node: NodePath              # a picture that appears (for example an open drawer)
+@export var hide_node: NodePath                # a picture that disappears (for example the closed drawer)
 
 var hovering = false
 

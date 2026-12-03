@@ -7,7 +7,6 @@
 [ext_resource type="Script" uid="uid://b2plj5cnmddsq" path="res://Scripts/Scenes/hotspot.gd" id="4_mkdwt"]
 [ext_resource type="Texture2D" uid="uid://c1bpoy2brocg2" path="res://art/ui/blacklight_flashlight.svg" id="5_qrrfo"]
 [ext_resource type="Texture2D" uid="uid://dtpfycq4sash4" path="res://art/ui/evidence_board_button.svg" id="6_gc6g4"]
-[ext_resource type="Texture2D" uid="uid://cbiehdadgy5s3" path="res://art/items/shell_casing.svg" id="7_qrrfo"]
 [ext_resource type="Script" uid="uid://y4de54wh2r0a" path="res://Scripts/Scenes/npc_sprite.gd" id="8_1lhow"]
 [ext_resource type="Texture2D" uid="uid://p3kxfuvtlrd5" path="res://art/characters/calloway_closed.png" id="9_8ve1f"]
 [ext_resource type="Texture2D" uid="uid://cqf7xl04vq4fl" path="res://art/characters/calloway_open.png" id="10_g1q01"]
@@ -21,11 +20,11 @@ size = Vector2(250, 110)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nhpjs"]
 size = Vector2(150, 120)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1lhow"]
+size = Vector2(110, 156)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tt0lc"]
 size = Vector2(130, 400)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_gc6g4"]
-size = Vector2(110, 80)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mkdwt"]
 size = Vector2(170, 240)
@@ -110,6 +109,21 @@ message = "The precinct phone. Nobody is calling at this hour."
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/Phone" unique_id=21731026]
 shape = SubResource("RectangleShape2D_nhpjs")
 
+[node name="LockedBox" type="Area2D" parent="Hotspots" unique_id=1620131748]
+position = Vector2(1269, 824)
+script = ExtResource("4_mkdwt")
+hotspot_name = "Locked Box"
+message = "A small locked box. It needs a key."
+show_outline = true
+required_item_id = 1
+flag = "test_box_open"
+success_message = "The key fits! The box opens."
+reward_item_id = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/LockedBox" unique_id=2091679313]
+position = Vector2(5, -17)
+shape = SubResource("RectangleShape2D_1lhow")
+
 [node name="Calloway" type="Area2D" parent="Hotspots" unique_id=125766701]
 position = Vector2(430, 650)
 script = ExtResource("4_mkdwt")
@@ -125,20 +139,6 @@ script = ExtResource("8_1lhow")
 character_id = 2
 closed_texture = ExtResource("9_8ve1f")
 open_texture = ExtResource("10_g1q01")
-
-[node name="ShellCasing" type="Area2D" parent="Hotspots" unique_id=606281591]
-position = Vector2(1010, 880)
-script = ExtResource("4_mkdwt")
-hotspot_name = "Shell Casing"
-item_id = 2
-pickup = true
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/ShellCasing" unique_id=368181361]
-shape = SubResource("RectangleShape2D_gc6g4")
-
-[node name="Sprite2D" type="Sprite2D" parent="Hotspots/ShellCasing" unique_id=1735773759]
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("7_qrrfo")
 
 [node name="Door" type="Area2D" parent="Hotspots" unique_id=569142712]
 position = Vector2(923, 545)
