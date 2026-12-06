@@ -14,6 +14,12 @@ func _ready():
 
 	# All slots join one group so we can find them together
 	add_to_group("slots")
+	
+	# A "!" on a new item, until the player looks at it
+	NewBadge.attach(self, Vector2(96, 4), 60.0, func(): return not is_empty() and GameDB.new_item_ids.has(item_id))
+	mouse_entered.connect(_on_slot_hovered)
+
+
 
 	# Remember the normal look, and prepare the glowing "active" look
 	normal_style = get_theme_stylebox("panel")
@@ -49,6 +55,9 @@ func _gui_input(event):
 			set_active()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			deselect()
+
+func _on_slot_hovered():
+	GameDB.new_item_ids.erase(item_id)   # the player looked at it, so it is not new any more
 
 # This slot becomes active, all the others go back to normal.
 # The item in it is now the "selected item" the player can use on things.

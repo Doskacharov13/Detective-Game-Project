@@ -23,6 +23,8 @@ func _ready():
 		hotspot.clicked.connect(_on_hotspot_clicked)
 	blacklight_button.pressed.connect(_on_blacklight_pressed)
 	board_button.pressed.connect(EvidenceBoard.open)
+		# A "!" on the board button while there is a new clue and the board is closed
+	NewBadge.attach(board_button, Vector2(86, -6), 44.0, func(): return GameDB.new_clue_ids.size() > 0 and not EvidenceBoard.visible)
 	DialogueBox.item_given.connect(_on_item_given)
 	_update_blacklight()
 	message_label.text = "Precinct Office. Your desk."

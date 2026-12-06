@@ -12,6 +12,8 @@ const RESET_COPY_ON_START = true
 var db: SQLite
 var current_save_id: int = 1   # which save we are playing (1 = the test save)
 var selected_item_id: int = 0  # the item picked in the inventory (0 = none)
+var new_item_ids: Array = []   # items the player has not looked at yet (they get a "!")
+var new_clue_ids: Array = []   # clues the player has not looked at yet
 
 func _ready():
 	# A finished game cannot write inside res://, so we work on a copy in user://
@@ -77,6 +79,8 @@ func start_new_game() -> void:
 	db.query_with_bindings("UPDATE save_inventory SET item_id = NULL WHERE save_id = ?;", [current_save_id])
 	db.query_with_bindings("DELETE FROM save_flags WHERE save_id = ?;", [current_save_id])
 	selected_item_id = 0
+	new_item_ids.clear()
+	new_clue_ids.clear()
 
 func get_inventory(save_id: int) -> Array:
 	db.query_with_bindings(
@@ -93,6 +97,8 @@ func set_slot_item(save_id: int, slot_index: int, item_id) -> void:
 # --- clues ---
 
 func add_clue(save_id: int, clue_id: int) -> void:
+	if not has_clue(save_id, clue_id):
+		new_clue_ids.append(clue_id)   # a new clue: it gets a "!" on the board
 	db.query_with_bindings(
 		"INSERT OR IGNORE INTO save_clues (save_id, clue_id) VALUES (?, ?);", [save_id, clue_id])
 

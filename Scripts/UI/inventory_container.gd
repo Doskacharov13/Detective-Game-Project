@@ -30,6 +30,7 @@ func add_item(item_id: int) -> bool:
 	for slot in slots_box.get_children():
 		if slot.is_empty():
 			slot.put_item(item_id, load(item["icon_file"]))
+			GameDB.new_item_ids.append(item_id)   # a new item: it gets a "!"
 			return true
 
 	return false

@@ -49,6 +49,10 @@ func setup(id: int, title: String, description: String):
 	pin.position = Vector2(CARD_SIZE.x / 2.0 - 22, -16)
 	pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(pin)
+	
+	# A "!" on a new clue, until the player looks at it
+	NewBadge.attach(self, Vector2(CARD_SIZE.x - 34, -16), 42.0, func(): return GameDB.new_clue_ids.has(clue_id))
+	mouse_entered.connect(func(): GameDB.new_clue_ids.erase(clue_id))
 
 # The selected card is highlighted in yellow
 func set_selected(on: bool):
