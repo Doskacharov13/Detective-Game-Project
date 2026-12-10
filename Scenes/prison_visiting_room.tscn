@@ -1,0 +1,85 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Scenes/scene_base.gd" id="base"]
+[ext_resource type="Texture2D" path="res://art/backgrounds/prison_light.png" id="light"]
+[ext_resource type="Texture2D" path="res://art/backgrounds/prison_dark.png" id="dark"]
+[ext_resource type="Script" path="res://Scripts/Scenes/hotspot.gd" id="hot"]
+[ext_resource type="PackedScene" path="res://Scripts/UI/inventory.tscn" id="inv"]
+[ext_resource type="Texture2D" path="res://art/ui/blacklight_flashlight.svg" id="flash"]
+[ext_resource type="Texture2D" path="res://art/ui/evidence_board_button.svg" id="boardbtn"]
+
+[sub_resource type="RectangleShape2D" id="Shape_Booth"]
+size = Vector2(435, 475)
+
+[sub_resource type="RectangleShape2D" id="Shape_ExitDoor"]
+size = Vector2(70, 330)
+
+[node name="PrisonVisitingRoom" type="Node2D"]
+script = ExtResource("base")
+scene_id = 3
+scene_message = "Prison visiting room. Thanksgiving."
+normal_texture = ExtResource("light")
+blacklight_texture = ExtResource("dark")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("light")
+centered = false
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Booth" type="Area2D" parent="Hotspots"]
+position = Vector2(1600, 383)
+script = ExtResource("hot")
+hotspot_name = "Marsh's booth"
+message = "Marsh's booth. Click to go closer."
+go_to_scene = "res://Scenes/prison_booth.tscn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/Booth"]
+shape = SubResource("Shape_Booth")
+
+[node name="ExitDoor" type="Area2D" parent="Hotspots"]
+position = Vector2(35, 400)
+script = ExtResource("hot")
+hotspot_name = "Exit"
+message = "The way back to the precinct."
+go_to_scene = "res://Scenes/precinct_office.tscn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/ExitDoor"]
+shape = SubResource("Shape_ExitDoor")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Inventory" parent="UI" instance=ExtResource("inv")]
+position = Vector2(210, 877)
+scale = Vector2(0.4, 0.4)
+
+[node name="BlacklightButton" type="TextureButton" parent="UI"]
+offset_left = 1750.0
+offset_top = 30.0
+offset_right = 1890.0
+offset_bottom = 170.0
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("flash")
+
+[node name="BoardButton" type="TextureButton" parent="UI"]
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 160.0
+offset_bottom = 160.0
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("boardbtn")
+
+[node name="MessageLabel" type="Label" parent="UI"]
+offset_left = 360.0
+offset_top = 30.0
+offset_right = 1560.0
+offset_bottom = 110.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 34
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

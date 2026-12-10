@@ -14,6 +14,7 @@ signal clicked(hotspot)
 @export var only_in_blacklight: bool = false # only exists while the blacklight is on
 @export var hide_in_blacklight: bool = false # only exists while the blacklight is off
 @export var show_outline: bool = false       # turn this ON if you want to see the yellow boxes
+@export var requires_clue_id: int = 0          # only exists once the player has found this clue (0 = always)
 @export_group("Use an item on this spot")
 @export var required_item_id: int = 0          # the item the player must use here (0 = none)
 @export var flag: String = ""                  # a name saved when it is opened, for example "drawer_open"

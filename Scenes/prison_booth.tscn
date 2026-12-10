@@ -1,0 +1,122 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Scenes/scene_base.gd" id="base"]
+[ext_resource type="Texture2D" path="res://art/backgrounds/prison_close.png" id="close"]
+[ext_resource type="Texture2D" path="res://art/characters/marsh_placeholder.png" id="marsh"]
+[ext_resource type="Texture2D" path="res://art/blacklight/prison_booth_uv.png" id="uv"]
+[ext_resource type="Script" path="res://Scripts/Scenes/hotspot.gd" id="hot"]
+[ext_resource type="PackedScene" path="res://Scripts/UI/inventory.tscn" id="inv"]
+[ext_resource type="Texture2D" path="res://art/ui/blacklight_flashlight.svg" id="flash"]
+[ext_resource type="Texture2D" path="res://art/ui/evidence_board_button.svg" id="boardbtn"]
+
+[sub_resource type="RectangleShape2D" id="Shape_Marsh"]
+size = Vector2(640, 880)
+
+[sub_resource type="RectangleShape2D" id="Shape_Phone"]
+size = Vector2(230, 420)
+
+[sub_resource type="RectangleShape2D" id="Shape_HiddenDate"]
+size = Vector2(230, 120)
+
+[sub_resource type="RectangleShape2D" id="Shape_Back"]
+size = Vector2(1300, 64)
+
+[node name="PrisonBooth" type="Node2D"]
+script = ExtResource("base")
+scene_id = 3
+scene_message = "Marsh's booth. Pick up the phone, Crowe."
+normal_texture = ExtResource("close")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("close")
+centered = false
+
+[node name="MarshPicture" type="Sprite2D" parent="Background"]
+show_behind_parent = true
+position = Vector2(934, 440)
+texture = ExtResource("marsh")
+
+[node name="UVLayers" type="Node2D" parent="."]
+visible = false
+
+[node name="Date" type="Sprite2D" parent="UVLayers"]
+texture = ExtResource("uv")
+centered = false
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Marsh" type="Area2D" parent="Hotspots"]
+position = Vector2(934, 440)
+script = ExtResource("hot")
+hotspot_name = "Marsh"
+character_id = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/Marsh"]
+shape = SubResource("Shape_Marsh")
+
+[node name="Phone" type="Area2D" parent="Hotspots"]
+position = Vector2(530, 440)
+script = ExtResource("hot")
+hotspot_name = "Phone"
+character_id = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/Phone"]
+shape = SubResource("Shape_Phone")
+
+[node name="HiddenDate" type="Area2D" parent="Hotspots"]
+position = Vector2(1094, 945)
+script = ExtResource("hot")
+hotspot_name = "Folder"
+message = "Under the UV light: a date in the margin of Marsh's folder, 12-25. A new card is on the evidence board."
+clue_id = 6
+only_in_blacklight = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/HiddenDate"]
+shape = SubResource("Shape_HiddenDate")
+
+[node name="Back" type="Area2D" parent="Hotspots"]
+position = Vector2(960, 1048)
+script = ExtResource("hot")
+hotspot_name = "Back"
+message = "Step back from the booth."
+go_to_scene = "res://Scenes/prison_visiting_room.tscn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/Back"]
+shape = SubResource("Shape_Back")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Inventory" parent="UI" instance=ExtResource("inv")]
+position = Vector2(210, 877)
+scale = Vector2(0.4, 0.4)
+
+[node name="BlacklightButton" type="TextureButton" parent="UI"]
+offset_left = 1750.0
+offset_top = 30.0
+offset_right = 1890.0
+offset_bottom = 170.0
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("flash")
+
+[node name="BoardButton" type="TextureButton" parent="UI"]
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 160.0
+offset_bottom = 160.0
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("boardbtn")
+
+[node name="MessageLabel" type="Label" parent="UI"]
+offset_left = 360.0
+offset_top = 30.0
+offset_right = 1560.0
+offset_bottom = 110.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 34
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

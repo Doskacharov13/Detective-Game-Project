@@ -20,14 +20,14 @@ size = Vector2(250, 110)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nhpjs"]
 size = Vector2(150, 120)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_1lhow"]
-size = Vector2(110, 156)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tt0lc"]
 size = Vector2(130, 400)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mkdwt"]
 size = Vector2(170, 240)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8ve1f"]
+size = Vector2(120, 180)
 
 [node name="PrecinctOffice" type="Node2D" unique_id=1062665782]
 script = ExtResource("1_nhpjs")
@@ -109,21 +109,6 @@ message = "The precinct phone. Nobody is calling at this hour."
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/Phone" unique_id=21731026]
 shape = SubResource("RectangleShape2D_nhpjs")
 
-[node name="LockedBox" type="Area2D" parent="Hotspots" unique_id=1620131748]
-position = Vector2(1269, 824)
-script = ExtResource("4_mkdwt")
-hotspot_name = "Locked Box"
-message = "A small locked box. It needs a key."
-show_outline = true
-required_item_id = 1
-flag = "test_box_open"
-success_message = "The key fits! The box opens."
-reward_item_id = 5
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/LockedBox" unique_id=2091679313]
-position = Vector2(5, -17)
-shape = SubResource("RectangleShape2D_1lhow")
-
 [node name="Calloway" type="Area2D" parent="Hotspots" unique_id=125766701]
 position = Vector2(430, 650)
 script = ExtResource("4_mkdwt")
@@ -149,3 +134,13 @@ go_to_scene = "uid://byf6ja0rprswu"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/Door" unique_id=1505591749]
 shape = SubResource("RectangleShape2D_mkdwt")
+
+[node name="PrisonDoor" type="Area2D" parent="Hotspots" unique_id=1646829198]
+position = Vector2(1493, 520)
+script = ExtResource("4_mkdwt")
+hotspot_name = "Prison door"
+message = "The way out to the prison."
+go_to_scene = "res://Scenes/prison_visiting_room.tscn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/PrisonDoor" unique_id=1903408504]
+shape = SubResource("RectangleShape2D_8ve1f")
