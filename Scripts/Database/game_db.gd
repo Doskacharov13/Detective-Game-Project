@@ -4,21 +4,26 @@ extends Node
 
 const DB_SOURCE = "res://Database/detective_game.db"  # the file inside your project
 const DB_COPY = "user://detective_game.db"            # the copy the game really uses
+const VERSION_FILE = "user://db_version.txt"          # remembers which database version the copy is
+const MENU_SCENE = "res://Scenes/main_menu.tscn"
 
-# While you are building the game: true = start with a fresh copy every time
-# (so changes you make in DB Browser show up). Set to false when saving matters.
-const RESET_COPY_ON_START = true
+# Change this number every time you change the database file in DB Browser.
+# When it changes, the game makes a new copy of the database (and forgets old saved games).
+const DB_VERSION = 1
+
+# true = always start with a fresh database copy (then Continue does not work after a restart).
+# Keep it false to use saving and the Continue button.
+const RESET_COPY_ON_START = false
 
 var db: SQLite
 var current_save_id: int = 1   # which save we are playing (1 = the test save)
 var selected_item_id: int = 0  # the item picked in the inventory (0 = none)
 var new_item_ids: Array = []   # items the player has not looked at yet (they get a "!")
 var new_clue_ids: Array = []   # clues the player has not looked at yet
+var last_scene_file = ""       # the scene we last saved as "where the player is"
 
 func _ready():
-	# A finished game cannot write inside res://, so we work on a copy in user://
-	if RESET_COPY_ON_START or not FileAccess.file_exists(DB_COPY):
-		DirAccess.copy_absolute(DB_SOURCE, DB_COPY)
+	_prepare_database_copy()
 
 	db = SQLite.new()
 	db.path = DB_COPY
@@ -32,6 +37,35 @@ func _ready():
 		start_new_game()
 
 	print("Database opened. Items found: ", get_all_items().size())
+
+# A finished game cannot write inside res://, so we work on a copy in user://
+func _prepare_database_copy():
+	var needs_copy = RESET_COPY_ON_START or not FileAccess.file_exists(DB_COPY) or _saved_version() != DB_VERSION
+	if needs_copy:
+		DirAccess.copy_absolute(DB_SOURCE, DB_COPY)
+		var file = FileAccess.open(VERSION_FILE, FileAccess.WRITE)
+		file.store_string(str(DB_VERSION))
+
+func _saved_version() -> int:
+	if not FileAccess.file_exists(VERSION_FILE):
+		return 0
+	var file = FileAccess.open(VERSION_FILE, FileAccess.READ)
+	return int(file.get_as_text())
+
+# Every time a new scene (not the menu) is shown, remember it as the place to continue from
+func _process(_delta):
+	if db == null:
+		return
+	var scene = get_tree().current_scene
+	if scene == null:
+		return
+	var path = scene.scene_file_path
+	if path == MENU_SCENE:
+		last_scene_file = ""
+		return
+	if path != "" and path != last_scene_file:
+		last_scene_file = path
+		remember_scene(path)
 
 # ---------- Reading game content ----------
 
@@ -81,6 +115,24 @@ func start_new_game() -> void:
 	selected_item_id = 0
 	new_item_ids.clear()
 	new_clue_ids.clear()
+	db.query_with_bindings("UPDATE saves SET current_scene_file = NULL WHERE save_id = ?;", [current_save_id])
+	last_scene_file = ""
+
+# ---------- Where the player is (for the Continue button) ----------
+
+func remember_scene(path: String) -> void:
+	db.query_with_bindings(
+		"UPDATE saves SET current_scene_file = ?, updated_at = CURRENT_TIMESTAMP WHERE save_id = ?;",
+		[path, current_save_id])
+
+func get_saved_scene_file() -> String:
+	db.query_with_bindings("SELECT current_scene_file FROM saves WHERE save_id = ?;", [current_save_id])
+	if db.query_result.is_empty() or db.query_result[0]["current_scene_file"] == null:
+		return ""
+	return db.query_result[0]["current_scene_file"]
+
+func has_saved_game() -> bool:
+	return get_saved_scene_file() != ""
 
 func get_inventory(save_id: int) -> Array:
 	db.query_with_bindings(
